@@ -1,0 +1,16 @@
+{
+  "poses": {
+    "IDLE": "deepseek-idle.webp",
+    "BLINK": "frame-idle-blink.webp",
+    "CHEER": "reaction-cheerful.webp",
+    "CRY": "reaction-crying.webp",
+    "SKEPT": "reaction-skeptical.webp",
+    "DESK": "reaction-desk-coding.webp",
+    "DONE": "reaction-desk-done.webp",
+    "SHOCK": "reaction-shocked.webp",
+    "DASH": "reaction-whip-frightened.webp"
+  },
+  "radius": 13,
+  "tilt": 5,
+  "frames": {}
+}

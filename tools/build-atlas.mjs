@@ -34,15 +34,11 @@ const MARGIN = 64;
 const BASELINE = 193;                      // bottom anchor inside cell
 const BW = CELL_W + MARGIN * 2, BH = CELL_H + MARGIN * 2;
 
-const IDLE = "deepseek-idle.webp";
-const BLINK = "frame-idle-blink.webp";
-const CHEER = "reaction-cheerful.webp";
-const CRY = "reaction-crying.webp";
-const SKEPT = "reaction-skeptical.webp";
-const DESK = "reaction-desk-coding.webp";
-const DONE = "reaction-desk-done.webp";
-const SHOCK = "reaction-shocked.webp";
-const DASH = "reaction-whip-frightened.webp";
+const profile = JSON.parse(fs.readFileSync(argOf("--profile", path.join(HERE, "../profile.json")), "utf8"));
+const { IDLE, BLINK, CHEER, CRY, SKEPT, DESK, DONE, SHOCK, DASH } = profile.poses;
+for (const pose of [IDLE, BLINK, CHEER, CRY, SKEPT, DESK, DONE, SHOCK, DASH]) {
+  if (!pose || !fs.existsSync(path.join(SRC, pose))) throw Error("Missing pose: " + pose);
+}
 
 const S = (img, o = {}) => ({ img, dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, flip: false, anchor: "center", ...o });
 
@@ -108,7 +104,7 @@ rows.push([
 }
 // 9 + 10 look directions (0,22.5,...337.5 degrees clockwise from up)
 {
-  const R = 13, K = 5;
+  const { radius: R = 13, tilt: K = 5 } = profile;
   const mk = (theta) => {
     const rad = (theta * Math.PI) / 180;
     return S(IDLE, { dx: Math.round(R * Math.sin(rad)), dy: Math.round(-R * Math.cos(rad)), rot: K * Math.sin(rad) });
@@ -117,6 +113,13 @@ rows.push([
   for (let i = 0; i < 8; i++) a.push(mk(i * 22.5));
   for (let i = 8; i < 16; i++) b.push(mk(i * 22.5));
   rows.push(a, b);
+}
+
+// Optional per-frame overrides and transparent, independently animated layers.
+for (const [key, patch] of Object.entries(profile.frames ?? {})) {
+  const [r, c] = key.split(",").map(Number);
+  if (!rows[r]?.[c]) throw Error("Invalid frame: " + key);
+  Object.assign(rows[r][c], patch);
 }
 
 // ---- render -----------------------------------------------------------------
@@ -132,8 +135,13 @@ async function renderCell(spec) {
   const top = spec.anchor === "bottom"
     ? Math.round(MARGIN + BASELINE - info.height + spec.dy)
     : Math.round(MARGIN + (CELL_H - info.height) / 2 + spec.dy);
+  const layers = [{ input: data, left, top }];
+  for (const layer of spec.layers ?? []) {
+    const input = await renderCell(S(layer.img, layer));
+    layers.push({ input, left: MARGIN, top: MARGIN });
+  }
   const big = await sharp({ create: { width: BW, height: BH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: data, left, top }])
+    .composite(layers)
     .png()
     .toBuffer();
   return sharp(big).extract({ left: MARGIN, top: MARGIN, width: CELL_W, height: CELL_H }).png().toBuffer();

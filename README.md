@@ -8,6 +8,18 @@
 > **非官方粉丝作品**，与 DeepSeek、OpenAI 均无关联。
 > 素材来源与许可见 [NOTICE.md](./NOTICE.md)。
 
+![桌宠动作演示](assets/preview-animated.gif)
+
+**快速体验**　解压后打开 [preview.html](preview.html)，无需安装依赖。九张卡片会独立循环，主预览支持暂停、逐帧和变速。选择「视线」后在角色周围移动鼠标，正上方是 0°，顺时针每格 22.5°。预览速度仅在网页内生效。
+
+**安装包**　可在 [Releases](https://github.com/voyid/codex-pet-deepseek-whale/releases) 查看已发布版本。若没有安装包，可直接下载仓库 ZIP。解压后从项目根目录运行 Windows 的 `./install.ps1` 或 macOS / Linux 的 `bash install.sh`。两个脚本都优先使用 `CODEX_HOME`，会覆盖同名配置和图集，请先备份个人修改。
+
+![桌宠动作演示](assets/preview-animated.gif)
+
+**快速体验**　解压后打开 [preview.html](preview.html)，无需安装依赖。九张卡片会独立循环，主预览支持暂停、逐帧和变速。选择「视线」后在角色周围移动鼠标，正上方是 0°，顺时针每格 22.5°。预览速度仅在网页内生效。
+
+**安装包**　可在 [Releases](https://github.com/voyid/codex-pet-deepseek-whale/releases) 查看已发布版本。若没有安装包，可直接下载仓库 ZIP。解压后从项目根目录运行 Windows 的 `./install.ps1` 或 macOS / Linux 的 `bash install.sh`。两个脚本都优先使用 `CODEX_HOME`，会覆盖同名配置和图集，请先备份个人修改。
+
 ## 为什么需要重制
 
 上游项目是 **DeepSeek Harness 的 Web 插件**：它通过 `@deepseek-ai/dsh-client-ui-*`
@@ -20,7 +32,7 @@
 
 ## 安装
 
-### 方式一：一条命令（Windows PowerShell）
+### 方式一：从源码安装（Windows PowerShell）
 
 ```powershell
 git clone https://github.com/voyid/codex-pet-deepseek-whale.git
@@ -28,12 +40,12 @@ cd codex-pet-deepseek-whale
 ./install.ps1
 ```
 
-### 方式二：一条命令（macOS / Linux）
+### 方式二：从源码安装（macOS / Linux）
 
 ```bash
 git clone https://github.com/voyid/codex-pet-deepseek-whale.git
 cd codex-pet-deepseek-whale
-./install.sh
+bash install.sh
 ```
 
 ### 方式三：手动复制
@@ -88,10 +100,10 @@ Codex 自定义宠物的格式：
 
 ## 重新生成
 
-需要 Node.js 18+ 与 `sharp`。
+建议使用 Node.js 22。以下命令在源码目录运行。
 
 ```bash
-npm install sharp
+npm ci
 node tools/fetch-upstream-assets.mjs   # 从上游仓库拉取素材
 node tools/build-atlas.mjs             # 合成图集
 node tools/validate-atlas.mjs pets/deepseek/spritesheet.png
@@ -102,7 +114,33 @@ node tools/validate-atlas.mjs pets/deepseek/spritesheet.png
 上游素材只有 **静态姿势**，没有逐帧动画。因此各行的多帧动画是在静态图上做
 呼吸、摆动、挤压、位移等几何变换合成出来的，**不是逐帧手绘**。
 其中左右移动使用了带闪电符号的惊吓姿势，读起来更像「慌张地窜」而不是真正的跑步。
-想要更自然的动作，需要用 AI 逐帧重绘整行素材。
+## 为自己的角色制作图集
+
+复制 `profile.json` 为 `my-pet.json`，将 poses 的九个文件名替换为自己的透明方图。建议统一使用 420 × 420 画布和相同脚底基线。radius 控制视线位移像素，tilt 控制最大倾角。小幅跟随可从 4 和 2 开始试调。
+
+```bash
+npm run build -- --profile my-pet.json --assets ./art --out ./dist/spritesheet.png
+node tools/validate-atlas.mjs ./dist/spritesheet.png
+```
+
+frames 的键为从零开始的「行,列」。下面是自有角色的待机示例。半闭眼放在闭眼之前，呼吸时脚底固定。发梢和衣摆应从底图分离，按原画布位置导出透明图层，再用不同偏移表现延迟摆动。每帧都要列出该帧需要的图层。
+
+```json
+{
+  "0,0": {"anchor":"bottom","sy":1},
+  "0,1": {"img":"half.png","anchor":"bottom","sy":1.006},
+  "0,2": {"img":"closed.png","anchor":"bottom","sy":1.012},
+  "0,3": {"anchor":"bottom","sy":1.015},
+  "0,4": {"anchor":"bottom","sy":1.009},
+  "0,5": {"anchor":"bottom","sy":1.003}
+}
+```
+
+每个帧对象可附加 `"layers":[{"img":"hair.png","dx":1},{"img":"hem.png","dy":-1}]`，数组后面的图层位于上方。默认配置沿用原版动作。新角色需要另外准备自己的 pet.json。
+
+## 发布维护
+
+推送 v 开头的标签后，GitHub Actions 会校验仓库内的成品，生成安装包与 SHA-256 文件并创建草稿。维护者检查后手动发布。工作流不会自动重新绘制或构建素材。
 
 ## 许可与署名
 

@@ -26,7 +26,11 @@ const buf = fs.readFileSync(file);
 const isPng = buf.subarray(1, 4).toString("ascii") === "PNG";
 const isWebp = buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP";
 
-const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const meta = await sharp(buf).metadata();
+if (!meta.hasAlpha || meta.width !== 1536 || meta.height !== 2288) {
+  throw Error("Expected a 1536x2288 v2 atlas with alpha");
+}
+const { data, info } = await sharp(buf).toColourspace("srgb").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const W = info.width, H = info.height, C = info.channels;
 const errors = [], warnings = [];
 
@@ -55,7 +59,7 @@ for (let r = 0; r < rows; r++) {
     }
     const inUse = c < used || (r === 0 && c === 6); // (0,6) may hold a neutral frame
     const label = `row ${r} (${ROW_NAME[r] ?? "?"}) col ${c}`;
-    if (inUse && opaquePixels < 50) errors.push(`${label}: used cell is empty (${opaquePixels}px)`);
+    if (c < used && opaquePixels < 50) errors.push(`${label}: used cell is empty (${opaquePixels}px)`);
     if (!inUse && opaquePixels > 0) errors.push(`${label}: unused cell must be transparent (${opaquePixels}px)`);
   }
 }
