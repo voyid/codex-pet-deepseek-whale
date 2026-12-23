@@ -1,11 +1,12 @@
 {
   "name": "codex-pet-deepseek-whale",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scripts": {
     "build": "node tools/build-atlas.mjs",
     "test": "node tools/validate-atlas.mjs pets/deepseek/spritesheet.png && node --test tools/regression.test.mjs",
-    "fetch": "node tools/fetch-upstream-assets.mjs"
+    "fetch": "node tools/fetch-upstream-assets.mjs",
+    "motion": "node tools/motion.mjs"
   },
   "dependencies": {
     "sharp": "0.34.5"

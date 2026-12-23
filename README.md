@@ -8,13 +8,7 @@
 > **非官方粉丝作品**，与 DeepSeek、OpenAI 均无关联。
 > 素材来源与许可见 [NOTICE.md](./NOTICE.md)。
 
-![桌宠动作演示](assets/preview-animated.gif)
-
-**快速体验**　解压后打开 [preview.html](preview.html)，无需安装依赖。九张卡片会独立循环，主预览支持暂停、逐帧和变速。选择「视线」后在角色周围移动鼠标，正上方是 0°，顺时针每格 22.5°。预览速度仅在网页内生效。
-
-**安装包**　可在 [Releases](https://github.com/voyid/codex-pet-deepseek-whale/releases) 查看已发布版本。若没有安装包，可直接下载仓库 ZIP。解压后从项目根目录运行 Windows 的 `./install.ps1` 或 macOS / Linux 的 `bash install.sh`。两个脚本都优先使用 `CODEX_HOME`，会覆盖同名配置和图集，请先备份个人修改。
-
-![桌宠动作演示](assets/preview-animated.gif)
+**v1.2.0**　待机时发梢、裙摆和尾巴随呼吸轻摆，眨眼增加半睁过渡。16 向视线改为头部和眼睛联动，并优化放大时的边缘清晰度。安装不会改变你的桌宠显示尺寸。
 
 **快速体验**　解压后打开 [preview.html](preview.html)，无需安装依赖。九张卡片会独立循环，主预览支持暂停、逐帧和变速。选择「视线」后在角色周围移动鼠标，正上方是 0°，顺时针每格 22.5°。预览速度仅在网页内生效。
 
@@ -105,9 +99,12 @@ Codex 自定义宠物的格式：
 ```bash
 npm ci
 node tools/fetch-upstream-assets.mjs   # 从上游仓库拉取素材
-node tools/build-atlas.mjs             # 合成图集
+node tools/build-atlas.mjs --out base.png  # 生成基础图集
+node tools/motion.mjs base.png         # 合成 v1.2.0 动画
 node tools/validate-atlas.mjs pets/deepseek/spritesheet.png
 ```
+
+完整克隆并包含 v1.1.0 标签时，运行 `npm ci` 和 `npm run motion` 即可直接从该版本图集重建，无需下载上游素材。请勿对新版图集重复锐化。
 
 ## 关于动画的说明
 
